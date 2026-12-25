@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+ollama/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Gradio local files
+.gradio/
+
+# Secrets
+.env
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code local files
+CLAUDE.md
+.claude/
