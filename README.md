@@ -1,6 +1,6 @@
 # Census RAG Assistant
 
-Answers questions about PDF reports with a language model that runs on your own computer, using retrieval-augmented generation (RAG). It is built with LangChain, FAISS and Ollama, and needs no paid API or API key. The pipeline is explained step by step in [rag-application-local.ipynb](rag-application-local.ipynb), and [4-rag-chat.py](4-rag-chat.py) turns it into a chat page that shows its sources.
+Answers questions about PDF reports with a language model that runs on your own computer, using retrieval-augmented generation (RAG). It is built with LangChain, FAISS and Ollama, and needs no paid API or API key. The pipeline is explained step by step in [3-rag-pipeline.ipynb](3-rag-pipeline.ipynb), and [4-rag-chat.py](4-rag-chat.py) turns it into a chat page that shows its sources.
 
 ## Problem
 
@@ -12,7 +12,7 @@ The repo builds up to that in four steps:
 |---|---|---|
 | 1 | `1-simple-inference.py` | Sends one prompt to the local model and prints the reply |
 | 2 | `2-gradio-chat.py` | A chat page in the browser that keeps the conversation history |
-| 3 | `rag-application-local.ipynb` | Builds the RAG pipeline and compares answers with and without the PDFs |
+| 3 | `3-rag-pipeline.ipynb` | Builds the RAG pipeline and compares answers with and without the PDFs |
 | 4 | `4-rag-chat.py` | A chat page that answers from the PDFs and lists the files and pages it searched |
 
 ## Documents
@@ -68,7 +68,7 @@ Make sure Ollama is running, then start any of the four steps:
 ```bash
 python 1-simple-inference.py
 python 2-gradio-chat.py                        # then open the local address it prints
-jupyter notebook rag-application-local.ipynb   # then choose Run > Run All Cells
+jupyter notebook 3-rag-pipeline.ipynb          # then choose Run > Run All Cells
 python 4-rag-chat.py                           # then open the local address it prints
 ```
 
@@ -89,7 +89,7 @@ To use your own documents, replace the PDFs in `us_census/` and restart `4-rag-c
 |---|---|
 | `1-simple-inference.py` | One prompt to the local model |
 | `2-gradio-chat.py` | Chat page without documents |
-| `rag-application-local.ipynb` | The RAG pipeline, step by step |
+| `3-rag-pipeline.ipynb` | The RAG pipeline, step by step |
 | `4-rag-chat.py` | Chat page that answers from the PDFs |
 | `us_census/` | The four PDF reports |
 | `requirements.txt` | Python dependencies |
