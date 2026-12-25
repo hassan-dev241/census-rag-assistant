@@ -1,88 +1,55 @@
-import os
-import subprocess
-import sys
-
-try:
-    import gradio as gr
-except ModuleNotFoundError:
-    # Gradio is installed in the project's virtual environment (ollama\),
-    # not in the global Python. Re-run this file with the venv's Python.
-    venv_python = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                            "ollama", "Scripts", "python.exe")
-    if os.path.exists(venv_python) and os.path.abspath(sys.executable) != os.path.abspath(venv_python):
-        sys.exit(subprocess.call([venv_python, os.path.abspath(__file__)] + sys.argv[1:]))
-    raise SystemExit("Gradio is not installed. Run: ollama\\Scripts\\python.exe -m pip install gradio")
-
-# def greet(name, intensity):
-#     return "Hello, " + name + "!" * int(intensity)
-
-# demo = gr.Interface(
-#     fn=greet,
-#     inputs=["text", "slider"],
-#     outputs=["text"],
-# )
-
-# demo.launch()
-
-# import random
-
-# def random_response(message, history):
-#     return random.choice(["Yes", "No"])
-
-# import gradio as gr
-
-# gr.ChatInterface(
-#     fn=random_response,
-#     type="messages"
-# ).launch()
-
+"""Step 2: chat with a local model in the browser."""
 
 import gradio as gr
 import openai
 
-client = openai.OpenAI(
-    base_url="http://localhost:11434/v1",
-    api_key="nokeyneeded"
-)
+MODEL = "phi:latest"
+SYSTEM_MESSAGE = {"role": "system", "content": "You are a helpful assistant."}
+
+client = openai.OpenAI(base_url="http://localhost:11434/v1", api_key="nokeyneeded")
+
 
 def chat_with_model(history, new_message):
-    history.append({"role": "user", "content": new_message})
-    response = client.chat.completions.create(
-        model="phi:latest",
-        temperature=0.3,
-        messages=[{"role": "system", "content": "you are a helpful assistant"}]
-        + [{"role": m["role"], "content": m["content"]} for m in history],
-    )
-    history.append({"role": "assistant", "content": response.choices[0].message.content})
-    return history, ""
+    """Add the user's message and the model's reply to the conversation."""
+    if not new_message.strip():
+        return history, ""
 
-def gradio_chat_app():
-    with gr.Blocks() as app:
-        gr.Markdown("# Ollama Phi Chat Interface")
-        gr.Markdown("Chat with the Phi model in a conversational format.")
-
-        chatbot = gr.Chatbot(label = "Chat Interface")
-        user_input = gr.Textbox(label = "your message", placeholder = "Type something ...", lines=1)
-        send_button = gr.Button("send")
-
-        def clear_chat():
-            return [], ""
-
-        clear_button = gr.Button("clear chat")
-
-        send_button.click(
-            fn = chat_with_model,
-            inputs = [chatbot, user_input],
-            outputs = [chatbot, user_input],
+    history = history + [{"role": "user", "content": new_message}]
+    messages = [{"role": m["role"], "content": m["content"]} for m in history]
+    try:
+        response = client.chat.completions.create(
+            model=MODEL,
+            temperature=0.3,
+            messages=[SYSTEM_MESSAGE] + messages,
         )
+    except openai.APIConnectionError:
+        raise gr.Error("Can't reach Ollama. Start it and try again.")
+    except openai.NotFoundError:
+        raise gr.Error("The model is missing. Run: ollama pull phi")
 
-        clear_button.click(
-            fn=clear_chat,
-            inputs=[],
-            outputs=[chatbot, user_input]
+    reply = response.choices[0].message.content
+    return history + [{"role": "assistant", "content": reply}], ""
+
+
+def build_app():
+    with gr.Blocks(title="Phi Chat") as app:
+        gr.Markdown("# Phi Chat\nChat with a model that runs on your own computer.")
+        chatbot = gr.Chatbot(label="Conversation")
+        user_input = gr.Textbox(label="Your message", placeholder="Type something ...")
+        with gr.Row():
+            send_button = gr.Button("Send", variant="primary")
+            clear_button = gr.Button("Clear chat")
+
+        # Both the button and the Enter key send the message
+        gr.on(
+            triggers=[send_button.click, user_input.submit],
+            fn=chat_with_model,
+            inputs=[chatbot, user_input],
+            outputs=[chatbot, user_input],
         )
-
+        clear_button.click(fn=lambda: ([], ""), outputs=[chatbot, user_input])
     return app
+
+
 if __name__ == "__main__":
-    app = gradio_chat_app()
-    app.launch()
+    build_app().launch()
