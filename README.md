@@ -1,20 +1,19 @@
-# RAG Document Assistant
+# Census RAG Assistant
 
-Answers questions about PDF reports with a language model that runs on your own computer, using retrieval-augmented generation (RAG). It is built with LangChain, FAISS and Ollama, and needs no paid API or API key. The main work is in [rag-application-local.ipynb](rag-application-local.ipynb).
+Answers questions about PDF reports with a language model that runs on your own computer, using retrieval-augmented generation (RAG). It is built with LangChain, FAISS and Ollama, and needs no paid API or API key. The pipeline is explained step by step in [rag-application-local.ipynb](rag-application-local.ipynb), and [4-rag-chat.py](4-rag-chat.py) turns it into a chat page that shows its sources.
 
 ## Problem
 
 A small local model does not know what is inside your documents. RAG solves this by finding the most relevant passages first, then giving them to the model together with the question.
 
-The repo builds up to that in three steps:
+The repo builds up to that in four steps:
 
 | Step | File | What it does |
 |---|---|---|
 | 1 | `1-simple-inference.py` | Sends one prompt to the local model and prints the reply |
 | 2 | `2-gradio-chat.py` | A chat page in the browser that keeps the conversation history |
-| 3 | `rag-application-local.ipynb` | Answers questions from the PDF reports (RAG) |
-
-The chat page talks to the model directly. It does not search the PDFs.
+| 3 | `rag-application-local.ipynb` | Builds the RAG pipeline and compares answers with and without the PDFs |
+| 4 | `4-rag-chat.py` | A chat page that answers from the PDFs and lists the files and pages it searched |
 
 ## Documents
 
@@ -54,8 +53,8 @@ All three retrieved chunks came from the household income report (`acsbr-017.pdf
 Requires Python 3.12 or newer and [Ollama](https://ollama.com/download).
 
 ```bash
-git clone https://github.com/hassan-dev241/rag-document-assistant.git
-cd rag-document-assistant
+git clone https://github.com/hassan-dev241/census-rag-assistant.git
+cd census-rag-assistant
 
 python -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
@@ -64,30 +63,33 @@ pip install -r requirements.txt
 ollama pull phi
 ```
 
-Make sure Ollama is running, then start any of the three steps:
+Make sure Ollama is running, then start any of the four steps:
 
 ```bash
 python 1-simple-inference.py
-python 2-gradio-chat.py        # then open the local address it prints
-jupyter notebook rag-application-local.ipynb
+python 2-gradio-chat.py                        # then open the local address it prints
+jupyter notebook rag-application-local.ipynb   # then choose Run > Run All Cells
+python 4-rag-chat.py                           # then open the local address it prints
 ```
 
-In the notebook, choose **Run > Run All Cells**. It needs internet access the first time, to download the embedding model, and it downloads the four PDFs again on every run. Answers can be slow without a GPU.
+Steps 3 and 4 need internet access the first time, to download the embedding model. After that, everything runs offline. Answers can be slow without a GPU.
 
-To use your own documents, put the PDFs in `us_census/` and change `query` in the notebook.
+To use your own documents, replace the PDFs in `us_census/` and restart `4-rag-chat.py`.
 
 ## Known limitations
 
-- The FAISS index is not saved, so it is rebuilt on every run.
+- The FAISS index is not saved, so it is rebuilt every time the notebook or `4-rag-chat.py` starts.
+- `4-rag-chat.py` answers each question on its own, so follow-up questions need to be complete.
 - Text extracted from tables and charts can be messy, so questions about exact table values may get poor answers.
-- `phi` is a small model and can make mistakes. Check important answers against the source chunks printed at the end of the notebook.
+- `phi` is a small model and can make mistakes. Check important answers against the listed pages.
 
 ## Files
 
 | File | Description |
 |---|---|
 | `1-simple-inference.py` | One prompt to the local model |
-| `2-gradio-chat.py` | Browser chat page |
-| `rag-application-local.ipynb` | The RAG pipeline |
+| `2-gradio-chat.py` | Chat page without documents |
+| `rag-application-local.ipynb` | The RAG pipeline, step by step |
+| `4-rag-chat.py` | Chat page that answers from the PDFs |
 | `us_census/` | The four PDF reports |
 | `requirements.txt` | Python dependencies |
