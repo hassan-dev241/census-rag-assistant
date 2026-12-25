@@ -59,7 +59,7 @@ def chat_with_model(history, new_message):
 def gradio_chat_app():
     with gr.Blocks() as app:
         gr.Markdown("# Ollama Phi Chat Interface")
-        gr.Markdown("Chat with the Phi model ina conversational format.")
+        gr.Markdown("Chat with the Phi model in a conversational format.")
 
         chatbot = gr.Chatbot(label = "Chat Interface")
         user_input = gr.Textbox(label = "your message", placeholder = "Type something ...", lines=1)
